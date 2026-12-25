@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13090b">
+  <title>RED FILES — Explorador local</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10090b;--panel:#1b1013;--panel2:#241317;--line:#3c2028;--red:#ff304c;--red2:#c91434;--text:#fff4f5;--muted:#b99da3;--good:#69d8a3;--shadow:0 18px 50px #0008}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 85% -10%,#68162655,transparent 42%),radial-gradient(ellipse at -10% 35%,#4b101e44,transparent 38%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    button,input{font:inherit}
+    .wrap{width:min(900px,100%);margin:auto;padding:22px 16px 44px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 22px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#ff5368,#a90027);display:grid;place-items:center;box-shadow:0 8px 28px #ff304c44;border:1px solid #ff9aa8aa}
+    .logo svg{width:25px;height:25px}
+    .brand h1{font-size:18px;letter-spacing:2px;margin:0;font-weight:900}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.4px}
+    .local{font-size:10px;color:#ffc0ca;border:1px solid #74303d;background:#4b172277;border-radius:999px;padding:7px 10px;white-space:nowrap}
+    .hero{padding:23px;border:1px solid #54232e;border-radius:24px;background:linear-gradient(130deg,#32131c,#1b1014 62%,#211016);box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-95px;top:-110px;border:1px solid #ff526533;box-shadow:0 0 0 24px #ff52630b,0 0 0 50px #ff526308;pointer-events:none}
+    .eyebrow{font-size:10px;letter-spacing:2px;color:#ff8797;font-weight:800}
+    .hero h2{font-size:clamp(25px,6vw,36px);line-height:1.06;margin:10px 0 8px;max-width:560px}
+    .hero p{font-size:13px;color:#c8abb1;line-height:1.55;max-width:520px;margin:0}
+    .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px;max-width:520px}
+    .btn{border:1px solid #67303b;border-radius:14px;background:#2a171c;color:var(--text);padding:13px 12px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:750;font-size:13px;cursor:pointer;transition:.16s transform,.16s filter;min-height:49px}
+    .btn:active{transform:scale(.98);filter:brightness(1.2)}.btn.primary{background:linear-gradient(135deg,var(--red),var(--red2));border-color:#ff7183;color:white;box-shadow:0 8px 22px #ed183644}.btn svg{width:18px;height:18px;flex:none}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+    .stat{background:#1a1013;border:1px solid var(--line);padding:13px;border-radius:16px;min-width:0}.stat b{display:block;font-size:20px}.stat span{font-size:10px;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:23px 2px 11px}.section-head h3{font-size:15px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+    .tools{display:flex;gap:9px;margin-bottom:10px}.search{flex:1;min-width:0;background:#1a1013;border:1px solid var(--line);border-radius:13px;padding:12px 13px;color:white;outline:none}.search:focus{border-color:#d83450}.sort{background:#1a1013;border:1px solid var(--line);border-radius:13px;color:#ead5d9;padding:0 11px;font-size:12px;max-width:125px}
+    .file-list{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#170e11}
+    .empty{padding:32px 16px;text-align:center;color:var(--muted)}.empty .empty-icon{width:52px;height:52px;border-radius:17px;background:#32151d;color:#ff6a80;display:grid;place-items:center;margin:0 auto 12px}.empty svg{width:25px}.empty b{display:block;color:#f4e5e8;font-size:14px;margin-bottom:5px}.empty p{font-size:12px;line-height:1.5;margin:0}
+    .file{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid #321d23}.file:last-child{border-bottom:0}.file-icon{width:40px;height:40px;border-radius:12px;background:#32151d;display:grid;place-items:center;color:#ff7186;flex:none}.file-icon svg{width:19px}.file-info{min-width:0;flex:1}.file-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}.file-meta{font-size:10px;color:var(--muted);margin-top:4px}.file-actions{display:flex;gap:6px}.mini{width:34px;height:34px;border:1px solid #57303a;background:#26151a;color:#ffb0bc;border-radius:10px;display:grid;place-items:center;cursor:pointer}.mini svg{width:16px}
+    .preview{display:none;margin-top:14px;border:1px solid #71303e;background:#1b1014;border-radius:18px;padding:14px}.preview.show{display:block}.preview-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.preview-top b{font-size:13px;overflow-wrap:anywhere}.preview-content{max-height:360px;overflow:auto;border-radius:12px;background:#100b0d;padding:10px;color:#e9d9dd;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.preview-content img{display:block;max-width:100%;max-height:330px;object-fit:contain;margin:auto;border-radius:8px}.preview-content audio,.preview-content video{width:100%}
+    .notice{margin-top:16px;padding:13px 14px;border:1px solid #493039;background:#1a1115;border-radius:14px;color:#bfaab0;font-size:11px;line-height:1.55}.notice strong{color:#ffd0d7}
+    footer{text-align:center;color:#745e64;font-size:10px;margin-top:25px;letter-spacing:.8px}
+    input[type=file]{display:none}
+    @media(min-width:650px){.wrap{padding:32px 24px 55px}.hero{padding:30px}.actions{grid-template-columns:repeat(2,190px)}.file{padding:13px 15px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 10h16"/></svg></div>
+        <div><h1>RED FILES</h1><p>LOCAL FILE EXPLORER</p></div>
+      </div>
+      <div class="local">● SOLO EN TU DISPOSITIVO</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">TU ESPACIO DE ARCHIVOS</div>
+      <h2>Explora tus archivos<br>con estilo.</h2>
+      <p>Selecciona archivos de tu teléfono para verlos aquí. Puedes previsualizar formatos compatibles y descargar una copia.</p>
+      <div class="actions">
+        <button class="btn primary" id="pickFiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>Elegir archivos</button>
+        <button class="btn" id="pickFolder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Elegir carpeta</button>
+      </div>
+      <input id="fileInput" type="file" multiple>
+      <input id="folderInput" type="file" webkitdirectory directory multiple>
+    </section>
+
+    <section class="stats" aria-label="Resumen">
+      <div class="stat"><b id="fileCount">0</b><span>Archivos</span></div>
+      <div class="stat"><b id="totalSize">0 B</b><span>Tamaño total</span></div>
+      <div class="stat"><b id="typeCount">0</b><span>Tipos</span></div>
+    </section>
+
+    <div class="section-head"><h3>Archivos seleccionados</h3><span id="listHint">Esperando archivos</span></div>
+    <div class="tools">
+      <input class="search" id="search" type="search" placeholder="Buscar archivo…" aria-label="Buscar archivo">
+      <select class="sort" id="sort" aria-label="Ordenar"><option value="name">Nombre A–Z</option><option value="size">Tamaño</option><option value="type">Tipo</option></select>
+    </div>
+    <section class="file-list" id="fileList">
+      <div class="empty" id="emptyState"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-7A3 3 0 0 1 4 7.5z"/></svg></div><b>Aún no has seleccionado archivos</b><p>Pulsa «Elegir archivos» para comenzar.<br>El navegador te mostrará el selector de tu dispositivo.</p></div>
+    </section>
+
+    <section class="preview" id="preview">
+      <div class="preview-top"><b id="previewTitle">Vista previa</b><button class="mini" id="closePreview" aria-label="Cerrar vista previa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="preview-content" id="previewContent"></div>
+    </section>
+
+    <div class="notice"><strong>Privacidad:</strong> esta página funciona localmente en tu navegador. No sube ni envía tus archivos a ningún servidor. Por seguridad, solo puede leer los archivos y carpetas que selecciones manualmente; no puede explorar todo el almacenamiento por su cuenta.</div>
+    <footer>RED FILES · HTML + CSS + JAVASCRIPT</footer>
+  </main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const files = new Map();
+  const fileInput = $('fileInput');
+  const folderInput = $('folderInput');
+  let activeUrl = null;
+  const icons = {
+    image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+    video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
+    audio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    text:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>',
+    generic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>'
+  };
+  function kind(file){const t=(file.type||'').toLowerCase();const n=file.name.toLowerCase();if(t.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n))return'image';if(t.startsWith('video/')||/\.(mp4|webm|ogv|mov)$/.test(n))return'video';if(t.startsWith('audio/')||/\.(mp3|wav|ogg|m4a|aac|flac)$/.test(n))return'audio';if(t.startsWith('text/')||/\.(txt|md|json|js|css|html|xml|csv|log|ya?ml)$/.test(n))return'text';return'generic'}
+  function formatSize(n){if(n<1024)return n+' B';const units=['KB','MB','GB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<units.length-1);return n.toFixed(n>=10?1:2)+' '+units[i]}
+  function addFiles(list){for(const file of list){const key=[file.name,file.size,file.lastModified,file.webkitRelativePath||''].join('|');files.set(key,{file,key,path:file.webkitRelativePath||file.name})}render()}
+  function render(){const q=$('search').value.trim().toLowerCase();const mode=$('sort').value;let items=[...files.values()].filter(x=>x.path.toLowerCase().includes(q));items.sort((a,b)=>mode==='size'?b.file.size-a.file.size:mode==='type'?(a.file.type||'').localeCompare(b.file.type||''):a.file.name.localeCompare(b.file.name,'es',{sensitivity:'base'}));
+    $('fileCount').textContent=files.size;$('totalSize').textContent=formatSize([...files.values()].reduce((s,x)=>s+x.file.size,0));$('typeCount').textContent=new Set([...files.values()].map(x=>kind(x.file))).size;$('listHint').textContent=files.size?items.length+' visibles':'Esperando archivos';
+    const list=$('fileList');list.innerHTML='';if(!items.length){const div=document.createElement('div');div.className='empty';div.innerHTML='<b>'+(files.size?'No hay coincidencias':'Aún no has seleccionado archivos')+'</b><p>'+(files.size?'Prueba con otro nombre.':'Elige archivos para verlos aquí.')+'</p>';list.append(div);return}
+    for(const item of items){const k=kind(item.file);const row=document.createElement('div');row.className='file';const ico=document.createElement('div');ico.className='file-icon';ico.innerHTML=icons[k];const info=document.createElement('div');info.className='file-info';const name=document.createElement('div');name.className='file-name';name.textContent=item.file.name;const meta=document.createElement('div');meta.className='file-meta';meta.textContent=formatSize(item.file.size)+' · '+(item.file.type||'tipo desconocido')+(item.path!==item.file.name?' · '+item.path:'');info.append(name,meta);const actions=document.createElement('div');actions.className='file-actions';const view=document.createElement('button');view.className='mini';view.title='Vista previa';view.setAttribute('aria-label','Vista previa de '+item.file.name);view.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>';view.addEventListener('click',()=>preview(item));const down=document.createElement('button');down.className='mini';down.title='Descargar';down.setAttribute('aria-label','Descargar '+item.file.name);down.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';down.addEventListener('click',()=>download(item));actions.append(view,down);row.append(ico,info,actions);list.append(row)}
+  }
+  function clearPreviewUrl(){if(activeUrl){URL.revokeObjectURL(activeUrl);activeUrl=null}}
+  function preview(item){clearPreviewUrl();const file=item.file,k=kind(file),area=$('previewContent');$('previewTitle').textContent=file.name;area.innerHTML='';$('preview').classList.add('show');
+    if(k==='image'){activeUrl=URL.createObjectURL(file);const img=document.createElement('img');img.src=activeUrl;img.alt=file.name;area.append(img)}
+    else if(k==='audio'||k==='video'){activeUrl=URL.createObjectURL(file);const media=document.createElement(k);media.controls=true;media.src=activeUrl;if(k==='video')media.playsInline=true;area.append(media)}
+    else if(k==='text'){if(file.size>1024*1024){area.textContent='Este archivo supera 1 MB. Para evitar ralentizar el navegador, no se muestra la vista previa.';return}const reader=new FileReader();reader.onload=()=>{area.textContent=String(reader.result??'')};reader.onerror=()=>{area.textContent='No se pudo leer este archivo.'};reader.readAsText(file)}
+    else {area.textContent='No hay vista previa integrada para este formato. Puedes descargarlo con el botón de descarga.'}
+    $('preview').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function download(item){const url=URL.createObjectURL(item.file);const a=document.createElement('a');a.href=url;a.download=item.file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+  $('pickFiles').addEventListener('click',()=>fileInput.click());$('pickFolder').addEventListener('click',()=>folderInput.click());fileInput.addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});folderInput.addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('closePreview').addEventListener('click',()=>{$('preview').classList.remove('show');clearPreviewUrl();$('previewContent').innerHTML=''});window.addEventListener('pagehide',clearPreviewUrl);
+})();
+</script>
+</body>
+</html>
